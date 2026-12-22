@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>События на карте России</title>
 <link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="MarkerCluster.css">
+<link rel="stylesheet" href="MarkerCluster.Default.css">
 <style>
   body { margin: 0; }
   #map { height: 100vh; background: #e8eef5; }
@@ -26,14 +28,18 @@ L.geoJSON(RUSSIA_GEOJSON, {
   fillOpacity: 0.08
 }).addTo(map);
 
-events.forEach(e => {
-  const marker = L.marker([e.lat, e.lng]).addTo(map);
-  marker.bindPopup(`
-    <b>${e.name}</b><br>
-    ${e.city || ''}<br>
-    сеансов: ${e.seances ?? '—'}
-  `);
+const markers = L.markerClusterGroup({
+  maxClusterRadius: 50,        // пикселей до слипания в кластер
+  spiderfyOnMaxZoom: true,
+  showCoverageOnHover: false,
+  disableClusteringAtZoom: 14  // на зуме 14+ — отдельные точки
 });
+events.forEach(e => {
+  const m = L.marker([e.lat, e.lng]);
+  m.bindPopup(`<b>${e.name}</b><br>${e.city || ''}<br>сеансов: ${e.seances ?? '—'}`);
+  markers.addLayer(m);
+});
+map.addLayer(markers);
 
 const n = events.length;
 const legend = L.control({position: 'bottomleft'});
