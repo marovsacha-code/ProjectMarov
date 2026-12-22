@@ -30,10 +30,10 @@ L.geoJSON(RUSSIA_GEOJSON, {
 }).addTo(map);
 
 const markers = L.markerClusterGroup({
-  maxClusterRadius: 50,        
-  spiderfyOnMaxZoom: true,
+  maxClusterRadius: 50,
+  spiderfyOnMaxZoom: false,
   showCoverageOnHover: false,
-  disableClusteringAtZoom: 12  
+  disableClusteringAtZoom: 12
 });
 events.forEach(e => {
   const m = L.marker([e.lat, e.lng]);
