@@ -16,15 +16,14 @@
 <script>
 
 const events = []
-// ── 2. Карта: центр на Россию, зум 4 ─────────────────────────────
+// ──  Карта: центр на Россию, зум 4 ─────────────────────────────
 const map = L.map('map').setView([55.0, 90.0], 4);
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  attribution: '© CARTO, © OpenStreetMap contributors',
+L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+  attribution: '© OSM contributors, Humanitarian',
   maxZoom: 18
 }).addTo(map);
 
-// ── 3. Маркеры ───────────────────────────────────────────────────
 events.forEach(e => {
   const marker = L.marker([e.lat, e.lng]).addTo(map);
   marker.bindPopup(`
@@ -34,7 +33,6 @@ events.forEach(e => {
   `);
 });
 
-// ── 4. Подпись числа точек ───────────────────────────────────────
 const n = events.length;
 const legend = L.control({position: 'bottomleft'});
 legend.onAdd = () => {
