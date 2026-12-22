@@ -57,7 +57,7 @@ def main():
     load_dotenv()
     parser = argparse.ArgumentParser(description="Парсер событий из JSON")
     parser.add_argument("--file", default=os.getenv("EVENTS_FILE"), help="...")
-    parser.add_argument("--format", choices=["console","html","json","rich"], default="console")
+    parser.add_argument("--format", choices=["console","html","json","rich", "map"], default="console")
     parser.add_argument("--limit", type=int, default=None)
     args = parser.parse_args()
     if not args.file: parser.error("--file обязателен (или задайте EVENTS_FILE в .env)")
