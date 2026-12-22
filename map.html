@@ -24,6 +24,10 @@ const RUSSIA_GEOJSON = __RUSSIA_GEOJSON__;
 const events = __EVENTS_JSON__;
 
 const map = L.map('map', {maxZoom: 18}).setView([55.0, 90.0], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors, Humanitarian',
+  maxZoom: 18
+}).addTo(map);
 
 L.geoJSON(RUSSIA_GEOJSON, {
   color: "#3a5a8c",
