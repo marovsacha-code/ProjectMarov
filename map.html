@@ -21,7 +21,7 @@ const RUSSIA_GEOJSON = __RUSSIA_GEOJSON__;
 
 const events = __EVENTS_JSON__;
 
-const map = L.map('map').setView([55.0, 90.0], 4);
+const map = L.map('map', {maxZoom: 18}).setView([55.0, 90.0], 4);
 
 L.geoJSON(RUSSIA_GEOJSON, {
   color: "#3a5a8c",
