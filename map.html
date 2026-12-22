@@ -14,21 +14,13 @@
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// ── 1. Данные: сюда вставляете результат парсера ──────────────────
-// В реальном проекте этот блок генерируется Python-скриптом:
-//   events = parse_events(args.file)
-//   payload = [{"lat": e.place.latitude, "lng": e.place.longitude,
-//               "name": e.name, "city": e.location,
-//               "seances": len(e.seances)} for e in events
-//              if e.place and e.place.latitude is not None
-//                 and e.place.longitude is not None]
-//   print(json.dumps(payload))
+
 const events = []
 // ── 2. Карта: центр на Россию, зум 4 ─────────────────────────────
 const map = L.map('map').setView([55.0, 90.0], 4);
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© OpenStreetMap contributors',
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© CARTO, © OpenStreetMap contributors',
   maxZoom: 18
 }).addTo(map);
 
