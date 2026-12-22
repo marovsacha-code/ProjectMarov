@@ -38,24 +38,26 @@ def _place(raw: Any) -> Place | None:
     if not isinstance(raw, dict):
         return None
     c = raw.get('coords') or {}
-    # координаты могут лежать на верхнем уровне места или внутри address
+
     mp = raw.get('mapPosition') or (raw.get('address') or {}).get('mapPosition') or {}
     coords = mp.get('coordinates') or []
+    # guards: coords[0] существует при len>=1, coords[1] — при len>=2
     lat = (c.get('lat') or c.get('latitude')
-           or (coords[0] if len(coords) > 1 else None)
+           or (coords[0] if len(coords) > 0 else None)
            or raw.get('latitude') or raw.get('lat'))
     lon = (c.get('lon') or c.get('longitude')
-           or (coords[1] if len(coords) > 0 else None)
+           or (coords[1] if len(coords) > 1 else None)
            or raw.get('longitude') or raw.get('lon'))
+    addr = (raw.get('address') or {})
+    address_str = (addr.get('fullAddress') or addr.get('street') or '')
     return Place(id=str(raw.get('id','')), name=str(raw.get('name','')),
-        address=str(raw.get('address','')),
+        address=str(address_str),
         latitude=flt(lat), longitude=flt(lon),
         tags=lst(fk(raw,'tags','tag')), gallery=lst(fk(raw,'gallery','galleries')),
         recommendations=lst(fk(raw,'recommendations','recommendation')),
         external_info=dict(raw.get('externalInfo') or raw.get('external_info') or {}),
         video_hostings=lst(fk(raw,'videoHostings','videoHosting','video_hostings')),
         ticket_report=str(raw.get('ticketReport')) if raw.get('ticketReport') is not None else None)
-
 
 def _org(raw: Any) -> Organization | None:
     if not isinstance(raw, dict): return None
