@@ -61,4 +61,4 @@ class MapStrategy(OutputStrategy):
             for e in valid
         ], ensure_ascii=False)
         html = (HERE / "map.html").read_text(encoding="utf-8")
-        return html.replace("const events = [", f"const events = {payload}")
+        return html.replace("const events = []", f"const events = {payload}")
