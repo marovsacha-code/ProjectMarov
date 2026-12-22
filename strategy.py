@@ -19,6 +19,7 @@ class OutputFactory:
             case "html":    return HtmlStrategy()
             case "json":    return JsonStrategy()
             case "rich":    return RichStrategy()
+            case "map": return MapStrategy()
             case _: raise ValueError(f"Неизвестный формат: {fmt}")
 
 
@@ -45,3 +46,17 @@ class RichStrategy(OutputStrategy):
         for e in events: table.add_row(e.id, e.name, e.category, str(len(e.seances)))
         console.print(table)
         return f"[rich] выведено {len(events)} строк"
+
+class MapStrategy(OutputStrategy):
+    def render(self, events: list[Event]) -> str:
+        valid = [e for e in events
+                 if e.place and e.place.latitude is not None
+                 and e.place.longitude is not None]
+        payload = json.dumps([
+            {"lat": e.place.latitude, "lng": e.place.longitude,
+             "name": e.name, "city": e.location,
+             "seances": len(e.seances)}
+            for e in valid
+        ], ensure_ascii=False)
+        html = (HERE / "map.html").read_text(encoding="utf-8")
+        return html.replace("const events = [", f"const events = {payload}")
