@@ -61,7 +61,7 @@ class MapStrategy(OutputStrategy):
             {"lat": e.place.latitude, "lng": e.place.longitude,
              "name": e.name, "city": e.location or "",
              "seances": len(e.seances)}
-            for e in valid
+            for e in shown
         ], ensure_ascii=False)
 
         russia_path = HERE / "russia.geojson"
