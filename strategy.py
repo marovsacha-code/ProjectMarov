@@ -51,10 +51,12 @@ class RichStrategy(OutputStrategy):
 HERE = pathlib.Path(__file__).resolve().parent
 
 class MapStrategy(OutputStrategy):
+    MAX ON MAP = 250
     def render(self, events: list[Event]) -> str:
         valid = [e for e in events
                  if e.place and e.place.latitude is not None
                  and e.place.longitude is not None]
+        shown = valid[:self.MAX_ON_MAP]
         payload = json.dumps([
             {"lat": e.place.latitude, "lng": e.place.longitude,
              "name": e.name, "city": e.location or "",
@@ -72,5 +74,6 @@ class MapStrategy(OutputStrategy):
 
         html = (HERE / "map.html").read_text(encoding="utf-8")
         html = html.replace("__EVENTS_JSON__", payload)
+        html = html.replace("__EVENTS_COUNT__", str(len(valid)))
         html = html.replace("__RUSSIA_GEOJSON__", russia_geojson)
         return html
