@@ -42,10 +42,10 @@ def _place(raw: Any) -> Place | None:
     mp = raw.get('mapPosition') or (raw.get('address') or {}).get('mapPosition') or {}
     coords = mp.get('coordinates') or []
     lat = (c.get('lat') or c.get('latitude')
-           or (coords[1] if len(coords) > 1 else None)
+           or (coords[1] if len(coords) > 0 else None)
            or raw.get('latitude') or raw.get('lat'))
     lon = (c.get('lon') or c.get('longitude')
-           or (coords[0] if len(coords) > 0 else None)
+           or (coords[0] if len(coords) > 1 else None)
            or raw.get('longitude') or raw.get('lon'))
     return Place(id=str(raw.get('id','')), name=str(raw.get('name','')),
         address=str(raw.get('address','')),
