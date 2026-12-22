@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 import json
+import pathlib
 
 from rich.console import Console
 from rich.table import Table
@@ -49,6 +50,7 @@ class RichStrategy(OutputStrategy):
 
 class MapStrategy(OutputStrategy):
     def render(self, events: list[Event]) -> str:
+        HERE = pathlib.Path(__file__).resolve().parent
         valid = [e for e in events
                  if e.place and e.place.latitude is not None
                  and e.place.longitude is not None]
