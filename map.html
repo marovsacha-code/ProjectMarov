@@ -42,7 +42,6 @@ events.forEach(e => {
 });
 map.addLayer(markers);
 
-const n = events.length;
 const legend = L.control({position: 'bottomleft'});
 legend.onAdd = () => {
   const div = L.DomUtil.create('div', 'leaflet-control');
