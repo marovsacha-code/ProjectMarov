@@ -1,5 +1,4 @@
 import time, functools, logging
-from decimal import Decimal
 from typing import Any, Callable
 
 from models import Place, Organization, Seance
@@ -53,8 +52,8 @@ def _place(raw: Any) -> Place | None:
 def _org(raw: Any) -> Organization | None:
     if not isinstance(raw, dict): return None
     return Organization(id=str(raw.get('id','')), name=str(raw.get('name','')),
-        subordination_ids=lst(fk(raw,'subordinationIds','subordinationIds','subordinationIds')),
-        locale_ids=lst(fk(raw,'localeIds','localeIds','localeIds')))
+        subordination_ids=lst(fk(raw,'subordinationIds','subordinationids')),
+        locale_ids=lst(fk(raw,'localeIds','localeids')))
 
 
 def _seance(raw: Any) -> Seance | None:
