@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>События на карте России</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="leaflet.css">
 <style>
   body { margin: 0; }
-  #map { height: 100vh; }
+  #map { height: 100vh; background: #e8eef5; }
   .leaflet-popup-content { min-width: 220px; }
 </style>
 </head>
 <body>
 <div id="map"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="leaflet.js"></script>
 <script>
+const RUSSIA_GEOJSON = __RUSSIA_GEOJSON__;
 
-const events = []
-// ──  Карта: центр на Россию, зум 4 ─────────────────────────────
+const events = __EVENTS_JSON__;
+
 const map = L.map('map').setView([55.0, 90.0], 4);
 
-L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
-  attribution: '© OSM contributors, Humanitarian',
-  maxZoom: 18
+L.geoJSON(RUSSIA_GEOJSON, {
+  color: "#3a5a8c",
+  weight: 1.2,
+  fillOpacity: 0.08
 }).addTo(map);
 
 events.forEach(e => {
@@ -43,6 +45,10 @@ legend.onAdd = () => {
   return div;
 };
 legend.addTo(map);
+
+if (events.length === 0) {
+  map.fitBounds(L.geoJSON(RUSSIA_GEOJSON).getBounds(), {padding: [20, 20]});
+}
 </script>
 </body>
 </html>
