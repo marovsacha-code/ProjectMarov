@@ -23,12 +23,7 @@
 //              if e.place and e.place.latitude is not None
 //                 and e.place.longitude is not None]
 //   print(json.dumps(payload))
-const events = [
-  {"lat": 55.7558, "lng": 37.6173, "name": "Тест", "city": "Москва", "seances": 1},
-  {"lat": 59.9343, "lng": 30.3351, "name": "Концерт", "city": "Санкт-Петербург", "seances": 2},
-  {"lat": 56.8389, "lng": 60.6057, "name": "Выставка", "city": "Екатеринбург", "seances": 4}
-];
-
+const events = []
 // ── 2. Карта: центр на Россию, зум 4 ─────────────────────────────
 const map = L.map('map').setView([55.0, 90.0], 4);
 
