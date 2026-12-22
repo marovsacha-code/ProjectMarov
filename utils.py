@@ -57,7 +57,6 @@ def lst(x: Any) -> list[str]:
     return [str(x).strip()] if str(x).strip() else [] 
 
 def fk(d: dict[str, Any], *ks: str) -> Any: 
-    """Первый существующий ключ из списка, иначе None.""" 
     return next((d[k] for k in ks if k in d), None) 
 
 def flt(v: Any) -> float | None: 
