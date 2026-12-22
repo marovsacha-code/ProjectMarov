@@ -62,6 +62,12 @@ def main():
     args = parser.parse_args()
     if not args.file: parser.error("--file обязателен (или задайте EVENTS_FILE в .env)")
     events = parse_events(args.file)
+    if args.format == "map":
+        out_path = pathlib.Path(args.file).with_suffix(".map.html")
+        out_path.write_text(OutputFactory.create("map").render(events), encoding="utf-8")
+        print(f"Карта сохранена: {out_path}")
+    else:
+        print(OutputFactory.create(args.format).render(events))
     if args.limit is not None: events = events[:args.limit]
     print(OutputFactory.create(args.format).render(events))
 
