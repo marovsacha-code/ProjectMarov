@@ -5,7 +5,6 @@ from rich.console import Console
 from rich.table import Table
 
 from models import Event
-from utils import dt, dec, int_, lst, fk, flt
 
 class OutputStrategy(ABC):
     @abstractmethod
