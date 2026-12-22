@@ -1,0 +1,48 @@
+from abc import ABC, abstractmethod
+import json
+
+from rich.console import Console
+from rich.table import Table
+
+from models import Event
+from utils import dt, dec, int_, lst, fk, flt
+
+class OutputStrategy(ABC):
+    @abstractmethod
+    def render(self, events: list[Event]) -> str: ...
+
+
+class OutputFactory:
+    @staticmethod
+    def create(fmt: str) -> OutputStrategy:
+        match fmt:
+            case "console": return ConsoleStrategy()
+            case "html":    return HtmlStrategy()
+            case "json":    return JsonStrategy()
+            case "rich":    return RichStrategy()
+            case _: raise ValueError(f"Неизвестный формат: {fmt}")
+
+
+class ConsoleStrategy(OutputStrategy):
+    def render(self, events: list[Event]) -> str:
+        return "\n".join([f"Загружено событий: {len(events)}"] + [f"- {e.name} ({e.category}), {e.date_start}, место: {e.place.name if e.place else ''}, сеансов: {len(e.seances)}" for e in events])
+
+
+class HtmlStrategy(OutputStrategy):
+    def render(self, events: list[Event]) -> str:
+        rows = "".join(f"<tr><td>{e.id}</td><td>{e.name}</td><td>{e.category}</td></tr>" for e in events)
+        return f"<html><body><h1>События: {len(events)}</h1><table border='1'>{rows}</table></body></html>"
+
+
+class JsonStrategy(OutputStrategy):
+    def render(self, events: list[Event]) -> str:
+        return json.dumps({"count": len(events), "events": [{"id": e.id, "name": e.name, "category": e.category, "seances": len(e.seances)} for e in events]}, ensure_ascii=False, indent=2)
+
+
+class RichStrategy(OutputStrategy):
+    def render(self, events: list[Event]) -> str:
+        console = Console(); table = Table(title=f"События: {len(events)}")
+        table.add_column("ID", style="cyan"); table.add_column("Название", style="green"); table.add_column("Категория", style="magenta"); table.add_column("Сеансов", justify="right")
+        for e in events: table.add_row(e.id, e.name, e.category, str(len(e.seances)))
+        console.print(table)
+        return f"[rich] выведено {len(events)} строк"
