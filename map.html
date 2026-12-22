@@ -47,7 +47,7 @@ legend.onAdd = () => {
   const div = L.DomUtil.create('div', 'leaflet-control');
   div.innerHTML = `<div style="background:white;padding:6px 10px;border-radius:4px;
     box-shadow:0 0 6px rgba(0,0,0,.3);font:13px sans-serif;">
-    Событий: __EVENTS_COUNT__;
+    Событий: __EVENTS_COUNT__</div>`;
   return div;
 };
 legend.addTo(map);
