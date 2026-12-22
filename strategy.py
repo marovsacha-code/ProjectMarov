@@ -48,17 +48,29 @@ class RichStrategy(OutputStrategy):
         console.print(table)
         return f"[rich] выведено {len(events)} строк"
 
+HERE = pathlib.Path(__file__).resolve().parent
+
 class MapStrategy(OutputStrategy):
     def render(self, events: list[Event]) -> str:
-        HERE = pathlib.Path(__file__).resolve().parent
         valid = [e for e in events
                  if e.place and e.place.latitude is not None
                  and e.place.longitude is not None]
         payload = json.dumps([
             {"lat": e.place.latitude, "lng": e.place.longitude,
-             "name": e.name, "city": e.location,
+             "name": e.name, "city": e.location or "",
              "seances": len(e.seances)}
             for e in valid
         ], ensure_ascii=False)
+
+        russia_path = HERE / "russia.geojson"
+        if not russia_path.exists():
+            raise FileNotFoundError(
+                f"Нет {russia_path}. Скачай границы России в GeoJSON и положи рядом со strategy.py: "
+                "https://raw.githubusercontent.com/johan/world.geo.json/master/countries/RUS.geo.json"
+            )
+        russia_geojson = russia_path.read_text(encoding="utf-8")
+
         html = (HERE / "map.html").read_text(encoding="utf-8")
-        return html.replace("const events = []", f"const events = {payload}")
+        html = html.replace("__EVENTS_JSON__", payload)
+        html = html.replace("__RUSSIA_GEOJSON__", russia_geojson)
+        return html
