@@ -1,5 +1,6 @@
 cd C:\Users\marov\Downloads
 py parser.py --file C:\Users\marov\Downloads\events.json --format rich
+git pull origin main --allow-unrelated-histories
 python -m unittest test_wiring -v
 python parser.py --file events.json --format json
 print(OutputFactory.create(args.format).render(events))
