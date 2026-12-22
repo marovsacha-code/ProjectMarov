@@ -35,13 +35,21 @@ def retry_on_io(n: int = 3, delay: float = 0.5, exc=(OSError, IOError)):
 
 
 def _place(raw: Any) -> Place | None:
-    if not isinstance(raw, dict): return None
+    if not isinstance(raw, dict):
+        return None
     c = raw.get('coords') or {}
-    mp = raw.get('mapPosition') or {}
+    # координаты могут лежать на верхнем уровне места или внутри address
+    mp = raw.get('mapPosition') or (raw.get('address') or {}).get('mapPosition') or {}
     coords = mp.get('coordinates') or []
-    return Place(id=str(raw.get('id','')), name=str(raw.get('name','')), address=str(raw.get('address','')),
-        latitude=flt(c.get('lat') or c.get('latitude') or (coords[1] if len(coords) > 1 else None)),
-        longitude=flt(c.get('lon') or c.get('longitude') or (coords[0] if len(coords) > 0 else None)),
+    lat = (c.get('lat') or c.get('latitude')
+           or (coords[1] if len(coords) > 1 else None)
+           or raw.get('latitude') or raw.get('lat'))
+    lon = (c.get('lon') or c.get('longitude')
+           or (coords[0] if len(coords) > 0 else None)
+           or raw.get('longitude') or raw.get('lon'))
+    return Place(id=str(raw.get('id','')), name=str(raw.get('name','')),
+        address=str(raw.get('address','')),
+        latitude=flt(lat), longitude=flt(lon),
         tags=lst(fk(raw,'tags','tag')), gallery=lst(fk(raw,'gallery','galleries')),
         recommendations=lst(fk(raw,'recommendations','recommendation')),
         external_info=dict(raw.get('externalInfo') or raw.get('external_info') or {}),
