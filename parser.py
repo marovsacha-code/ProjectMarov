@@ -63,7 +63,7 @@ def main():
     if not args.file: parser.error("--file обязателен (или задайте EVENTS_FILE в .env)")
     events = parse_events(args.file)
     if args.format == "map":
-        out_path = pathlib.Path(args.file).with_suffix(".map.html")
+        out_path = Path(args.file).with_suffix(".map.html")
         out_path.write_text(OutputFactory.create("map").render(events), encoding="utf-8")
         print(f"Карта сохранена: {out_path}")
     else:
