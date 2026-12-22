@@ -11,7 +11,6 @@ class OutputStrategy(ABC):
     @abstractmethod
     def render(self, events: list[Event]) -> str: ...
 
-
 class OutputFactory:
     @staticmethod
     def create(fmt: str) -> OutputStrategy:
@@ -23,22 +22,18 @@ class OutputFactory:
             case "map": return MapStrategy()
             case _: raise ValueError(f"Неизвестный формат: {fmt}")
 
-
 class ConsoleStrategy(OutputStrategy):
     def render(self, events: list[Event]) -> str:
         return "\n".join([f"Загружено событий: {len(events)}"] + [f"- {e.name} ({e.category}), {e.date_start}, место: {e.place.name if e.place else ''}, сеансов: {len(e.seances)}" for e in events])
-
 
 class HtmlStrategy(OutputStrategy):
     def render(self, events: list[Event]) -> str:
         rows = "".join(f"<tr><td>{e.id}</td><td>{e.name}</td><td>{e.category}</td></tr>" for e in events)
         return f"<html><body><h1>События: {len(events)}</h1><table border='1'>{rows}</table></body></html>"
 
-
 class JsonStrategy(OutputStrategy):
     def render(self, events: list[Event]) -> str:
         return json.dumps({"count": len(events), "events": [{"id": e.id, "name": e.name, "category": e.category, "seances": len(e.seances)} for e in events]}, ensure_ascii=False, indent=2)
-
 
 class RichStrategy(OutputStrategy):
     def render(self, events: list[Event]) -> str:
@@ -51,7 +46,8 @@ class RichStrategy(OutputStrategy):
 HERE = pathlib.Path(__file__).resolve().parent
 
 class MapStrategy(OutputStrategy):
-    MAX ON MAP = 250
+    MAX_ON_MAP = 250
+
     def render(self, events: list[Event]) -> str:
         valid = [e for e in events
                  if e.place and e.place.latitude is not None
@@ -73,6 +69,7 @@ class MapStrategy(OutputStrategy):
         russia_geojson = russia_path.read_text(encoding="utf-8")
 
         html = (HERE / "map.html").read_text(encoding="utf-8")
+        # "EVENTS" во мн.ч. — должно совпадать с шаблоном посимвольно.
         html = html.replace("__EVENTS_JSON__", payload)
         html = html.replace("__EVENTS_COUNT__", str(len(valid)))
         html = html.replace("__RUSSIA_GEOJSON__", russia_geojson)
