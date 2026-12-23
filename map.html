@@ -3,19 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>События на карте России</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="MarkerCluster.css">
+<link rel="stylesheet" href="MarkerCluster.Default.css">
 <style>
   html, body { height: 100%; margin: 0; background: #e8eef5; }
   body { margin: 0; background: #e8eef5; }
   #map { height: 100vh; }
   .leaflet-container { background: #e8eef5 !important; }
   .leaflet-tile-pane { background: #e8eef5 !important; }
-  .popup-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-top: 6px; }
-  .popup-gallery img { width: 100%; height: 72px; object-fit: cover; border-radius: 3px; cursor: pointer; }
-  .popup-caption { font-size: 12px; color: #555; margin-top: 4px; }
-  .popup-img-full { max-width: 260px; max-height: 260px; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -28,8 +24,11 @@ const RUSSIA_GEOJSON = __RUSSIA_GEOJSON__;
 const events = __EVENTS_JSON__;
 
 const map = L.map('map', {maxZoom: 18}).setView([55.0, 90.0], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors, Humanitarian',
+  maxZoom: 18
+}).addTo(map);
 
-// Никакого L.tileLayer — подложка не нужна, рисуем границу России
 L.geoJSON(RUSSIA_GEOJSON, {
   color: "#3a5a8c",
   weight: 1.2,
@@ -42,12 +41,26 @@ const markers = L.markerClusterGroup({
   showCoverageOnHover: false,
   disableClusteringAtZoom: 12
 });
-
 events.forEach(e => {
   const m = L.marker([e.lat, e.lng]);
-  let html = '<b>' + (e.name || '') + '</b><br>' + (e.city || '') + '<br>сеансов: ' + (e.seances ?? '—');
-  if (e.images && e.images.length) {
-    var gallery = '';
-    for (var i = 0; i < e.images.length; i++) { 
-      gallery += '
-<file id="01a2a257-3fe6-74ad-86f7-5c7e686eef74"/>
+  m.bindPopup(`<b>${e.name}</b><br>${e.city || ''}<br>сеансов: ${e.seances ?? '—'}`);
+  markers.addLayer(m);
+});
+map.addLayer(markers);
+
+const legend = L.control({position: 'bottomleft'});
+legend.onAdd = () => {
+  const div = L.DomUtil.create('div', 'leaflet-control');
+  div.innerHTML = `<div style="background:white;padding:6px 10px;border-radius:4px;
+    box-shadow:0 0 6px rgba(0,0,0,.3);font:13px sans-serif;">
+    Событий: __EVENTS_COUNT__</div>`;
+  return div;
+};
+legend.addTo(map);
+
+if (events.length === 0) {
+  map.fitBounds(L.geoJSON(RUSSIA_GEOJSON).getBounds(), {padding: [20, 20]});
+}
+</script>
+</body>
+</html>
