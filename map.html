@@ -45,11 +45,21 @@ const markers = L.markerClusterGroup({
   showCoverageOnHover: false,
   disableClusteringAtZoom: 12
 });
-events.forEach(e => 
-  { const m = L.marker([e.lat, e.lng]); 
-    let html = `<b>${e.name}</b><br>${e.city || ''}<br>сеансов: ${e.seances ?? '—'}`; 
-    if (e.images && e.images.length) { 
-      html += '<div class="popup-gallery">' + e.images.map(u => `
+  
+events.forEach(e => {
+  const m = L.marker([e.lat, e.lng]);
+  let html = '<b>' + e.name + '</b><br>' + (e.city || '') + '<br>сеансов: ' + (e.seances ?? '—');
+  if (e.images && e.images.length) {
+    var gallery = '';
+    for (var i = 0; i < e.images.length; i++) {
+      gallery += '<img alt="" loading="lazy" id="01a2a24f-af73-751b-b7de-9e1bfcff01e1">';
+    }
+    html += '<div class="popup-gallery">' + gallery + '</div>';
+    html += '<div class="popup-caption">' + (e.caption || '') + '</div>';
+  }
+  m.bindPopup(html, {maxWidth: 300});
+  markers.addLayer(m);
+});
 
 const legend = L.control({position: 'bottomleft'});
 legend.onAdd = () => {
