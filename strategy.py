@@ -53,23 +53,10 @@ class MapStrategy(OutputStrategy):
                  if e.place and e.place.latitude is not None
                  and e.place.longitude is not None]
         shown = valid[:self.MAX_ON_MAP]
-
-        def place_images(place):
-            if not place:
-                return []
-            urls = place.gallery or []
-            if not urls and place.external_info:
-                urls = place.external_info.get("gallery") or []
-            return [str(u).strip() for u in urls if str(u).strip()][:6]
-
         payload = json.dumps([
             {"lat": e.place.latitude, "lng": e.place.longitude,
              "name": e.name, "city": e.location or "",
-             "seances": len(e.seances),
-             "images": place_images(e.place),
-             "caption": (e.place.name or e.name)
-                        + ((" · " + e.place.address) if e.place and e.place.address else "")
-                        + ((" · " + ", ".join(e.place.tags[:3])) if e.place and e.place.tags else "")}
+             "seances": len(e.seances)}
             for e in shown
         ], ensure_ascii=False)
 
@@ -82,7 +69,9 @@ class MapStrategy(OutputStrategy):
         russia_geojson = russia_path.read_text(encoding="utf-8")
 
         html = (HERE / "map.html").read_text(encoding="utf-8")
+        # "EVENTS" во мн.ч. — должно совпадать с шаблоном посимвольно.
         html = html.replace("__EVENTS_JSON__", payload)
         html = html.replace("__EVENTS_COUNT__", str(len(valid)))
         html = html.replace("__RUSSIA_GEOJSON__", russia_geojson)
         return html
+            
