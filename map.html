@@ -28,7 +28,7 @@ const RUSSIA_GEOJSON = __RUSSIA_GEOJSON__;
 const events = __EVENTS_JSON__;
 
 const map = L.map('map', {maxZoom: 18}).setView([55.0, 90.0], 4);
-  L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
   attribution: '© OpenStreetMap contributors, Humanitarian',
   maxZoom: 18
 }).addTo(map);
@@ -45,35 +45,13 @@ const markers = L.markerClusterGroup({
   showCoverageOnHover: false,
   disableClusteringAtZoom: 12
 });
-  
+
 events.forEach(e => {
   const m = L.marker([e.lat, e.lng]);
-  let html = '<b>' + e.name + '</b><br>' + (e.city || '') + '<br>сеансов: ' + (e.seances ?? '—');
+  let html = '<b>' + (e.name || '') + '</b><br>' + (e.city || '') + '<br>сеансов: ' + (e.seances ?? '—');
   if (e.images && e.images.length) {
     var gallery = '';
     for (var i = 0; i < e.images.length; i++) {
-      gallery += '<img alt="" loading="lazy" id="01a2a24f-af73-751b-b7de-9e1bfcff01e1">';
-    }
-    html += '<div class="popup-gallery">' + gallery + '</div>';
-    html += '<div class="popup-caption">' + (e.caption || '') + '</div>';
-  }
-  m.bindPopup(html, {maxWidth: 300});
-  markers.addLayer(m);
-});
+      gallery += '
 
-const legend = L.control({position: 'bottomleft'});
-legend.onAdd = () => {
-  const div = L.DomUtil.create('div', 'leaflet-control');
-  div.innerHTML = `<div style="background:white;padding:6px 10px;border-radius:4px;
-    box-shadow:0 0 6px rgba(0,0,0,.3);font:13px sans-serif;">
-    Событий: __EVENTS_COUNT__</div>`;
-  return div;
-};
-legend.addTo(map);
-
-if (events.length === 0) {
-  map.fitBounds(L.geoJSON(RUSSIA_GEOJSON).getBounds(), {padding: [20, 20]});
-}
-</script>
-</body>
-</html>
+<file id="01a2a257-3fe6-74ad-86f7-5c7e686eef74"/>
